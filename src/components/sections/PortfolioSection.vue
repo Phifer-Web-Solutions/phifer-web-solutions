@@ -51,6 +51,7 @@ const { projects, loading, error } = useProjects('caseStudy');
             <span v-if="p.category" class="absolute -top-3 left-4 text-[0.8125rem] font-semibold text-white/90 bg-black/30 backdrop-blur-sm px-2.5 py-0.5 rounded-full">{{ p.category }}</span>
           </div>
           <div class="p-5 pt-4">
+            <p v-if="p.past" class="text-[0.75rem] font-semibold uppercase tracking-wider text-[var(--color-text-secondary)] mb-1">Past project</p>
             <h3 class="font-bold text-[var(--color-text)] mb-2 group-hover:text-[var(--color-primary)] transition-colors">{{ p.title }}</h3>
             <p v-if="p.description" class="text-[var(--color-text-secondary)] text-sm leading-relaxed">{{ p.description }}</p>
           </div>

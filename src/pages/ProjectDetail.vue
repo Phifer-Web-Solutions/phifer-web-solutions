@@ -1,13 +1,25 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { PortableText } from '@portabletext/vue';
 import { sanityImage } from '@/composables/useSanityImage';
+import { useHead } from '@unhead/vue';
 
 const route = useRoute();
 const project = ref(null);
 const loading = ref(true);
 const fetchError = ref(false);
+
+// Current clients only, and only real web addresses
+const visitUrl = computed(() => {
+  const url = project.value?.websiteUrl;
+  return !project.value?.past && typeof url === 'string' && /^https?:\/\//i.test(url) ? url : null;
+});
+const visitLabel = computed(() => {
+  try { return new URL(visitUrl.value).hostname.replace(/^www\./, ''); } catch { return 'the site'; }
+});
+
+useHead({ title: computed(() => (project.value?.title ? `${project.value.title} | Phifer Web Solutions` : undefined)) });
 
 const projectId = import.meta.env.VITE_SANITY_PROJECT_ID;
 const dataset = import.meta.env.VITE_SANITY_DATASET || 'production';
@@ -16,7 +28,7 @@ onMounted(async () => {
   if (!projectId) { loading.value = false; return; }
   try {
     const slug = route.params.slug;
-    const query = encodeURIComponent(`*[_type == "caseStudy" && !(_id in path("drafts.**")) && slug.current == "${slug}"][0]{ title, "slug": slug.current, category, description, image, imageAlt, logo, body }`);
+    const query = encodeURIComponent(`*[_type == "caseStudy" && !(_id in path("drafts.**")) && slug.current == "${slug}"][0]{ title, "slug": slug.current, category, description, image, imageAlt, logo, body, websiteUrl, "past": clientStatus == "past" }`);
     const res = await fetch(`https://${projectId}.apicdn.sanity.io/v2024-01-01/data/query/${dataset}?query=${query}`);
     const json = await res.json();
     project.value = json.result || null;
@@ -76,7 +88,20 @@ onMounted(async () => {
           <h1 class="text-4xl md:text-5xl font-extrabold text-[var(--color-text)] leading-tight mb-6" style="font-family: var(--font-heading)">{{ project.title }}</h1>
 
           <!-- Description -->
-          <p v-if="project.description" class="text-lg text-[var(--color-text-secondary)] leading-relaxed mb-10">{{ project.description }}</p>
+          <p v-if="project.description" class="text-lg text-[var(--color-text-secondary)] leading-relaxed mb-6">{{ project.description }}</p>
+
+          <!-- Live site (current clients) or past-project note -->
+          <p v-if="project.past" class="text-sm text-[var(--color-text-secondary)] mb-10">Past project: this organization is no longer a Phifer Web Solutions client.</p>
+          <a
+            v-else-if="visitUrl"
+            :href="visitUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 mb-10 text-sm font-semibold text-[var(--color-primary)] hover:underline rounded focus-ring"
+          >
+            Visit {{ visitLabel }} <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span>
+          </a>
+          <div v-else class="mb-4"></div>
 
           <!-- Body -->
           <div v-if="project.body" class="legal-content text-[var(--color-text-secondary)]">

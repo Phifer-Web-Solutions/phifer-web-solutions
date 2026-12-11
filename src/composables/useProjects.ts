@@ -5,7 +5,7 @@ const dataset = import.meta.env.VITE_SANITY_DATASET || 'production'
 
 /**
  * Fetches published projects of a given Sanity document type.
- * Sorted by featured first, then newest.
+ * Current clients first (past clients last), then featured, then newest.
  */
 export function useProjects(documentType: string): {
   projects: Ref<any[]>
@@ -23,7 +23,7 @@ export function useProjects(documentType: string): {
     }
     try {
       const query = encodeURIComponent(
-        `*[_type == "${documentType}" && !(_id in path("drafts.**"))] | order(coalesce(featured, false) desc, _createdAt desc) { title, "slug": slug.current, category, description, image, imageAlt, logo, featured }`
+        `*[_type == "${documentType}" && !(_id in path("drafts.**"))] | order((coalesce(clientStatus, "current") == "past") asc, coalesce(featured, false) desc, _createdAt desc) { title, "slug": slug.current, category, description, image, imageAlt, logo, featured, "past": clientStatus == "past" }`
       )
       const res = await fetch(
         `https://${projectId}.apicdn.sanity.io/v2024-01-01/data/query/${dataset}?query=${query}`
