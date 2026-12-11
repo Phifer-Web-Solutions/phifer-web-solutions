@@ -1,38 +1,62 @@
 <script setup>
-import { ref } from 'vue';
+import { nextTick, onMounted, ref } from 'vue';
 import { useSiteStore } from '@/stores/useSiteStore';
 import PhoneDisplay from '@/components/ui/PhoneDisplay.vue';
 defineProps({ section: { type: Object, default: null } });
 const site = useSiteStore();
-const contactForm = ref({ name: '', email: '', message: '' });
+const contactForm = ref({ name: '', email: '', message: '', website: '' });
 const contactSent = ref(false);
 const contactError = ref('');
 const submitting = ref(false);
+const errorEl = ref(null);
+// Signed when the form appears and checked on submit (netlify/lib/formGuard.ts)
+let token = null;
+
+const ENDPOINT = '/api/send-message';
+
+async function fetchToken() {
+  try {
+    const res = await fetch(ENDPOINT, { cache: 'no-store' });
+    token = res.ok ? (await res.json()).token : null;
+  } catch {
+    token = null;
+  }
+}
+
+onMounted(fetchToken);
+
+async function showError(message) {
+  contactError.value = message;
+  await nextTick();
+  errorEl.value?.focus();
+}
 
 async function sendContact() {
-  const { name, email, message } = contactForm.value;
+  const { name, email, message, website } = contactForm.value;
   if (!name || !email || !message) {
-    contactError.value = 'Please fill out all fields.';
+    await showError('Please fill out all fields.');
     return;
   }
   contactError.value = '';
   submitting.value = true;
   try {
-    const res = await fetch('/.netlify/functions/send-message', {
+    const res = await fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, message }),
+      body: JSON.stringify({ name, email, message, website, token }),
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 429) throw new Error('Too many attempts. Please wait a minute and try again.');
     if (!res.ok) throw new Error(data.error || 'Something went wrong.');
     contactSent.value = true;
   } catch (err) {
-    contactError.value = err instanceof Error ? err.message : 'Failed to send. Please try again.';
+    // A fresh token, so the next attempt isn't refused as expired
+    void fetchToken();
+    await showError(err instanceof Error ? err.message : 'Failed to send. Please try again.');
   } finally {
     submitting.value = false;
   }
 }
-
 </script>
 
 <template>
@@ -57,7 +81,7 @@ async function sendContact() {
             <p class="text-sm text-[var(--color-text-secondary)]">{{ section.responseTime }}</p>
           </div>
         </div>
-        <form v-if="!contactSent" @submit.prevent="sendContact" class="bg-[var(--color-bg)] rounded-2xl p-6 border border-[var(--color-border)] shadow-sm space-y-4">
+        <form v-if="!contactSent" @submit.prevent="sendContact" class="relative bg-[var(--color-bg)] rounded-2xl p-6 border border-[var(--color-border)] shadow-sm space-y-4">
           <h3 class="text-lg font-semibold text-[var(--color-text)]">Send a Message</h3>
           <div>
             <label for="contact-name" class="block text-[0.8125rem] font-medium text-[var(--color-text-secondary)] mb-1">Full Name <span class="text-red-400" aria-hidden="true">*</span></label>
@@ -71,7 +95,12 @@ async function sendContact() {
             <label for="contact-message" class="block text-[0.8125rem] font-medium text-[var(--color-text-secondary)] mb-1">Message <span class="text-red-400" aria-hidden="true">*</span></label>
             <textarea id="contact-message" v-model="contactForm.message" rows="4" placeholder="How can we help?" required aria-required="true" :aria-describedby="contactError ? 'contact-error' : undefined" class="w-full px-3 py-2.5 rounded-lg border border-[var(--color-border)] text-sm text-[var(--color-text)] bg-[var(--color-bg)] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] hover:border-[var(--color-primary)] resize-none"></textarea>
           </div>
-          <p v-if="contactError" id="contact-error" role="alert" class="text-red-500 text-sm">{{ contactError }}</p>
+          <!-- Honeypot: hidden from people and screen readers; bots fill it in -->
+          <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
+            <label for="contact-website">Website</label>
+            <input id="contact-website" v-model="contactForm.website" type="text" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+          <p v-if="contactError" id="contact-error" ref="errorEl" role="alert" tabindex="-1" class="text-red-500 text-sm focus:outline-none">{{ contactError }}</p>
           <button type="submit" :disabled="submitting" class="w-full py-3 text-white font-semibold rounded-xl text-sm transition-colors cursor-pointer hover:opacity-90 focus-ring disabled:opacity-50 disabled:cursor-not-allowed" style="background-color: var(--color-primary)">{{ submitting ? 'Sending...' : 'Start the Conversation →' }}</button>
         </form>
         <div v-else class="bg-[var(--color-bg)] rounded-2xl p-6 border border-[var(--color-border)] shadow-sm flex items-center justify-center min-h-70">
