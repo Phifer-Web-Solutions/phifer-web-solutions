@@ -4,12 +4,9 @@ const Contact = () => import('@/pages/Contact.vue');
 const PrivacyPolicy = () => import('@/pages/PrivacyPolicy.vue');
 const TermsAndConditions = () => import('@/pages/TermsAndConditions.vue');
 const Accessibility = () => import('@/pages/Accessibility.vue');
-const Services = () => import('@/pages/Services.vue');
 const Portfolio = () => import('@/pages/Portfolio.vue');
 const ProjectDetail = () => import('@/pages/ProjectDetail.vue');
 const TeamProjectDetail = () => import('@/pages/TeamProjectDetail.vue');
-const Process = () => import('@/pages/Process.vue');
-const Support = () => import('@/pages/Support.vue');
 const YourStory = () => import('@/pages/YourStory.vue');
 const NotFound = () => import('@/pages/NotFound.vue');
 
@@ -20,12 +17,9 @@ const routes = [
   { path: '/privacy-policy', name: 'Privacy Policy', component: PrivacyPolicy },
   { path: '/terms-and-conditions', name: 'Terms & Conditions', component: TermsAndConditions },
   { path: '/accessibility', name: 'Accessibility Statement', component: Accessibility },
-  { path: '/services', name: 'Services', component: Services },
   { path: '/portfolio', name: 'Portfolio', component: Portfolio },
   { path: '/portfolio/:slug', name: 'ProjectDetail', component: ProjectDetail },
   { path: '/team-projects/:slug', name: 'TeamProjectDetail', component: TeamProjectDetail },
-  { path: '/process', name: 'Process', component: Process },
-  { path: '/support', name: 'Support', component: Support },
   { path: '/your-story', name: 'YourStory', component: YourStory },
   { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound },
 ];

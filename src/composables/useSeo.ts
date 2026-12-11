@@ -31,21 +31,9 @@ const pageMeta: Record<string, { title: string; description: string }> = {
     title: 'Accessibility Statement',
     description: 'Our commitment to digital accessibility and the standards we follow.',
   },
-  '/services': {
-    title: 'Services',
-    description: 'Web design packages for nonprofits, churches, and local businesses — plus ongoing maintenance so your site never falls behind. Built to fit your mission.',
-  },
   '/portfolio': {
     title: 'Portfolio',
     description: 'See real websites built for real organizations. Each project is scoped to the client\'s goals, not inflated to add cost. Work that speaks for itself.',
-  },
-  '/process': {
-    title: 'Process',
-    description: 'From first conversation to launch and beyond — here\'s exactly how working with Phifer Web Solutions looks. No surprises, no hidden steps.',
-  },
-  '/support': {
-    title: 'Support',
-    description: 'Current Phifer Web Solutions clients can get help here. Support is part of the plan — not an add-on.',
   },
   '/your-story': {
     title: 'Share Your Story',
@@ -57,14 +45,16 @@ const schemaJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
   'name': siteName,
+  'legalName': 'Eric Phifer LLC',
   'url': siteUrl,
-  'email': 'eric@ericphiferllc.com',
+  'email': 'hello@phiferwebsolutions.com',
   'description': 'Web design and maintenance for nonprofits, churches, and local businesses.',
   'image': defaultImage,
   'address': {
     '@type': 'PostalAddress',
     'addressLocality': 'Fruita',
     'addressRegion': 'CO',
+    'postalCode': '81521',
     'addressCountry': 'US',
   },
   'sameAs': [

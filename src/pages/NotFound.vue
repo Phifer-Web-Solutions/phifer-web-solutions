@@ -1,5 +1,11 @@
 <script setup>
 import { RouterLink } from 'vue-router';
+import { useHead } from '@unhead/vue';
+
+useHead({
+  title: 'Page not found | Phifer Web Solutions',
+  meta: [{ name: 'robots', content: 'noindex' }],
+});
 </script>
 
 <template>

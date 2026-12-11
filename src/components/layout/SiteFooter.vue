@@ -64,7 +64,7 @@ const platformLabels: Record<string, string> = {
         <!-- Copyright + Social row -->
         <div class="bottom-bar__meta">
           <p class="bottom-bar__copyright">
-            {{ site.copyrightText || `© ${year} ${site.name}. All rights reserved.` }}
+            {{ (site.copyrightText || `© {year} ${site.name}. All rights reserved.`).split('{year}').join(String(year)) }}
           </p>
           <div v-if="socialLinks.length" class="bottom-bar__social">
             <a

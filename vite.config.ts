@@ -19,10 +19,7 @@ export default defineConfig({
         '/',
         '/about',
         '/contact',
-        '/services',
         '/portfolio',
-        '/process',
-        '/support',
         '/privacy-policy',
         '/terms-and-conditions',
         '/accessibility',
@@ -63,7 +60,8 @@ export default defineConfig({
         console.warn('[SSG] Failed to fetch dynamic routes, skipping:', e);
       }
 
-      return [...staticRoutes, ...dynamicRoutes];
+      // '/404' renders the catch-all NotFound page as dist/404.html, which Netlify serves with a 404 status
+      return [...staticRoutes, ...dynamicRoutes, '/404'];
     },
   },
 });

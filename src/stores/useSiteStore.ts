@@ -7,7 +7,7 @@ export const useSiteStore = defineStore('site', {
     logo: '',
     darkLogo: '',
     tagline: '',
-    contactEmail: 'eric@ericphiferllc.com',
+    contactEmail: 'hello@phiferwebsolutions.com',
     contactPhone: '',
     address: '',
     ctaLabel: 'Get Started',
@@ -20,14 +20,10 @@ export const useSiteStore = defineStore('site', {
     primaryNav: [
       { label: 'Home', to: '/' },
       { label: 'About', to: '/about' },
-      { label: 'Contact', to: '/contact' },
-      { label: 'Services', to: '/services' },
       { label: 'Portfolio', to: '/portfolio' },
-      { label: 'Process', to: '/process' },
+      { label: 'Contact', to: '/contact' },
     ],
-    footerNav: [
-      { label: 'Support', to: '/support' },
-    ],
+    footerNav: [],
     legalNav: [
       { label: 'Privacy Policy', to: '/privacy-policy' },
       { label: 'Terms & Conditions', to: '/terms-and-conditions' },
