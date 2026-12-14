@@ -74,3 +74,103 @@ export function spamReason(values: string[]): string | null {
   if (links > 2) return `contains ${links} links`;
   return null;
 }
+
+// ─── Sender ──────────────────────────────────────────────────────────────────
+// Cold-outreach tools send from throwaway sending subdomains such as
+// `jane.doe@team.akronagency.co`: the parent domain has no website and no mail
+// of its own, and the subdomain's MX points at a bulk-sending provider. Every
+// message the old form let through (Nov–Dec 2026) looked like this. A person
+// writing from work or home almost never has a `team.` / `mail.` / `go.`
+// prefix on their address (institutions excepted).
+
+// `mail.` and `email.` are left out: universities and some ISPs use them for real people.
+const OUTREACH_LABELS = new Set(['team', 'go', 'get', 'try', 'hello', 'hi', 'reach', 'connect', 'outreach', 'meet', 'join', 'grow']);
+/** Institutions whose subdomains are ordinary addresses */
+const INSTITUTIONAL = /\.(edu|gov|mil|k12\.[a-z]{2}\.us)$|\.(ac|edu|gov)\.[a-z]{2}$/;
+
+/** Mail hosts seen behind that traffic. Extend as new ones appear in the inbox. */
+const OUTREACH_MX = ['creekgate.co', 'mailsequoia.com'];
+
+export interface SenderCheck {
+  /** Show the visitor this and refuse: the address can't receive a reply. */
+  invalid?: string;
+  /** Deliver to the archive only, with this reason. */
+  spam?: string;
+}
+
+const withTimeout = <T>(p: Promise<T>, ms: number) =>
+  Promise.race([p, new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
+
+export async function checkSender(email: string): Promise<SenderCheck> {
+  const domain = email.split('@').pop()!.toLowerCase().replace(/\.$/, '');
+  const labels = domain.split('.');
+  if (labels.length >= 3 && OUTREACH_LABELS.has(labels[0]) && !INSTITUTIONAL.test(domain)) return { spam: `sender uses a bulk-mail subdomain, ${domain}` };
+
+  // DNS is a best effort: a slow or failed lookup never blocks a message
+  try {
+    const { promises: dns } = await import('node:dns');
+    const mx = await withTimeout(dns.resolveMx(domain), 2500).catch((err: NodeJS.ErrnoException) => {
+      if (err?.code === 'ENOTFOUND' || err?.code === 'ENODATA') return [];
+      throw err;
+    });
+    if (mx.length === 0) {
+      // No MX: mail falls back to the A record; with neither, nothing can reply
+      const a = await withTimeout(dns.resolve4(domain), 2500).catch(() => []);
+      if (a.length === 0) return { invalid: 'That email domain can’t receive mail. Please check the address.' };
+    }
+    const host = mx.find((r) => OUTREACH_MX.some((bad) => r.exchange.toLowerCase().replace(/\.$/, '').endsWith(bad)));
+    if (host) return { spam: `sender's mail runs through a bulk-sending service, ${host.exchange}` };
+  } catch {
+    /* lookup timed out or failed: judge on the other checks */
+  }
+  return {};
+}
+
+// ─── Pitches ─────────────────────────────────────────────────────────────────
+// What the outreach says: selling SEO, leads, design or staff to a web agency.
+// One phrase can appear in a real inquiry; two or more is a pitch.
+
+const PITCH = [
+  /\bseo\b/i, /\bbacklinks?\b/i, /\bguest post/i, /first page of google/i, /\brank(ing)? (higher|on google|#?1)\b/i,
+  /lead gen(eration)?\b/i, /\b(qualified|more) (leads|appointments)\b/i, /\bbook(ed)? (a|more) (call|meetings?|appointments?)\b/i,
+  /\bwhite[- ]label/i, /\boutsourc/i, /\boffshore\b/i, /\bvirtual assistants?\b/i, /\bdedicated developers?\b/i,
+  /\bredesign (your|the) (website|site)\b/i, /\bI (noticed|came across|was (looking at|checking out)) your (website|site|agency|company)\b/i,
+  /\b(partnership|collaboration) opportunit/i, /\bquick question\b/i, /\b(15|10|20)[- ]min(ute)? (call|chat)\b/i,
+  /\bcalendly\.com\b/i, /\b(reply|respond) (with )?["“]?(stop|no|unsubscribe)/i, /\bunsubscribe\b/i,
+  /\b(funding|loan|merchant cash|capital) (offer|approval|options)\b/i, /\bcase stud(y|ies) of (clients|businesses) like you/i,
+  /\bincrease (your )?(revenue|sales|traffic) by\b/i, /\bAI (agents?|automation|chatbot)s? (for|to help) your\b/i,
+];
+
+export function pitchReason(text: string): string | null {
+  const hits = PITCH.filter((re) => re.test(text)).length;
+  return hits >= 2 ? `reads like a sales pitch, ${hits} pitch phrases` : null;
+}
+
+// ─── Human check (optional) ──────────────────────────────────────────────────
+// Cloudflare Turnstile: invisible for most visitors, stops scripted browsers.
+// Off until TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY are both set.
+
+export const turnstileSiteKey = () =>
+  process.env.TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET_KEY ? process.env.TURNSTILE_SITE_KEY : null;
+
+/** Null when verified (or Turnstile is off); otherwise the message to show. */
+export async function checkTurnstile(response: unknown, ip: string | null): Promise<string | null> {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret || !process.env.TURNSTILE_SITE_KEY) return null;
+  const retry = 'We couldn’t confirm you’re not a bot. Please reload the page and try again.';
+  if (typeof response !== 'string' || !response) return retry;
+  try {
+    const form = new URLSearchParams({ secret, response, ...(ip ? { remoteip: ip } : {}) });
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: form,
+      signal: AbortSignal.timeout(5000),
+    });
+    const out = (await res.json()) as { success?: boolean };
+    return out.success ? null : retry;
+  } catch (err) {
+    // Cloudflare unreachable: let the other checks decide rather than lose a real message
+    console.error('Turnstile verification failed:', err);
+    return null;
+  }
+}

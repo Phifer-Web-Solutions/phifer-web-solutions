@@ -14,10 +14,44 @@ let token = null;
 
 const ENDPOINT = '/api/send-message';
 
+// Cloudflare Turnstile, only when the server hands out a site key (off by default)
+const turnstileEl = ref(null);
+let turnstileWidget = null;
+let turnstileResponse = '';
+
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.onload = () => resolve(window.turnstile);
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+
+async function setupTurnstile(siteKey) {
+  if (!siteKey || turnstileWidget !== null || !turnstileEl.value) return;
+  try {
+    const turnstile = await loadTurnstile();
+    turnstileWidget = turnstile.render(turnstileEl.value, {
+      sitekey: siteKey,
+      appearance: 'interaction-only',
+      callback: (t) => { turnstileResponse = t; },
+      'expired-callback': () => { turnstileResponse = ''; },
+    });
+  } catch {
+    /* script blocked or offline: the server reports it if it's required */
+  }
+}
+
 async function fetchToken() {
   try {
     const res = await fetch(ENDPOINT, { cache: 'no-store' });
-    token = res.ok ? (await res.json()).token : null;
+    const data = res.ok ? await res.json() : {};
+    token = data.token ?? null;
+    await setupTurnstile(data.turnstileSiteKey);
   } catch {
     token = null;
   }
@@ -43,7 +77,7 @@ async function sendContact() {
     const res = await fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, message, website, token }),
+      body: JSON.stringify({ name, email, message, website, token, turnstile: turnstileResponse }),
     });
     const data = await res.json().catch(() => ({}));
     if (res.status === 429) throw new Error('Too many attempts. Please wait a minute and try again.');
@@ -52,6 +86,7 @@ async function sendContact() {
   } catch (err) {
     // A fresh token, so the next attempt isn't refused as expired
     void fetchToken();
+    if (turnstileWidget !== null) { window.turnstile?.reset(turnstileWidget); turnstileResponse = ''; }
     await showError(err instanceof Error ? err.message : 'Failed to send. Please try again.');
   } finally {
     submitting.value = false;
@@ -100,6 +135,7 @@ async function sendContact() {
             <label for="contact-website">Website</label>
             <input id="contact-website" v-model="contactForm.website" type="text" name="website" tabindex="-1" autocomplete="off" />
           </div>
+          <div ref="turnstileEl"></div>
           <p v-if="contactError" id="contact-error" ref="errorEl" role="alert" tabindex="-1" class="text-red-500 text-sm focus:outline-none">{{ contactError }}</p>
           <button type="submit" :disabled="submitting" class="w-full py-3 text-white font-semibold rounded-xl text-sm transition-colors cursor-pointer hover:opacity-90 focus-ring disabled:opacity-50 disabled:cursor-not-allowed" style="background-color: var(--color-primary)">{{ submitting ? 'Sending...' : 'Start the Conversation →' }}</button>
         </form>

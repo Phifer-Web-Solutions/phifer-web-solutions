@@ -1,6 +1,6 @@
 import type { Config, Context } from '@netlify/functions';
 import { Resend } from 'resend';
-import { checkToken, fromThisSite, issueToken, spamReason } from '../lib/formGuard';
+import { checkSender, checkToken, checkTurnstile, fromThisSite, issueToken, pitchReason, spamReason, turnstileSiteKey } from '../lib/formGuard';
 
 /** Where messages go. Set in Netlify (Functions scope); without it, email delivery is off. */
 const TO_EMAIL = process.env.CONTACT_TO_EMAIL || '';
@@ -92,7 +92,7 @@ export default async (req: Request, _context: Context) => {
   // delivery routes (email and dashboard inbox) are missing.
   if (req.method === 'GET') {
     const ready = canEmailConfigured() || inboxConfigured();
-    return new Response(JSON.stringify({ token: issueToken(), ready }), {
+    return new Response(JSON.stringify({ token: issueToken(), ready, turnstileSiteKey: turnstileSiteKey() }), {
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     });
   }
@@ -106,7 +106,7 @@ export default async (req: Request, _context: Context) => {
     return json({ error: 'The contact form is not set up yet. Please email or call us instead.' }, 500);
   }
 
-  let body: { name?: unknown; email?: unknown; message?: unknown; website?: unknown; token?: unknown };
+  let body: { name?: unknown; email?: unknown; message?: unknown; website?: unknown; token?: unknown; turnstile?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -119,11 +119,17 @@ export default async (req: Request, _context: Context) => {
   const tokenProblem = checkToken(body.token, MIN_ELAPSED_SECONDS);
   if (tokenProblem) return json({ error: tokenProblem }, 400);
 
+  const humanProblem = await checkTurnstile(body.turnstile, req.headers.get('x-nf-client-connection-ip'));
+  if (humanProblem) return json({ error: humanProblem }, 400);
+
   const name = String(body.name ?? '').trim().slice(0, MAX_NAME_LENGTH);
   const email = String(body.email ?? '').trim().slice(0, MAX_NAME_LENGTH);
   const message = String(body.message ?? '').trim().slice(0, MAX_MESSAGE_LENGTH);
   if (!name || !email || !message) return json({ error: 'Name, email, and message are required.' }, 400);
   if (!EMAIL.test(email)) return json({ error: 'Please enter a valid email address.' }, 400);
+
+  const sender = await checkSender(email);
+  if (sender.invalid) return json({ error: sender.invalid }, 400);
 
   let pagePath: string | null = null;
   try {
@@ -135,7 +141,7 @@ export default async (req: Request, _context: Context) => {
     { label: 'Email', name: 'email', value: email },
     { label: 'Message', name: 'message', value: message },
   ];
-  const spam = spamReason([name, message]);
+  const spam = spamReason([name, message]) ?? sender.spam ?? pitchReason(`${name}\n${message}`);
 
   // Likely spam isn't emailed. With no inbox to file it in, it's emailed after
   // all, so a false positive still reaches someone.
