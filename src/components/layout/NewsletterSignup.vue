@@ -13,13 +13,17 @@ const sent = ref(false);
 const error = ref('');
 const submitting = ref(false);
 const errorEl = ref<HTMLElement | null>(null);
+// Hidden until the server says signups can be stored, so visitors never meet a form that can't work
+const ready = ref(false);
 const thanksEl = ref<HTMLElement | null>(null);
 let token: string | null = null;
 
 async function fetchToken() {
   try {
     const res = await fetch(ENDPOINT, { cache: 'no-store' });
-    token = res.ok ? ((await res.json()).token ?? null) : null;
+    const data = res.ok ? await res.json() : {};
+    token = data.token ?? null;
+    ready.value = data.ready === true;
   } catch {
     token = null;
   }
@@ -68,7 +72,7 @@ async function subscribe() {
 </script>
 
 <template>
-  <section class="newsletter" aria-labelledby="newsletter-heading">
+  <section v-if="ready || sent" class="newsletter" aria-labelledby="newsletter-heading">
     <div class="newsletter__inner">
       <div class="newsletter__copy">
         <h2 id="newsletter-heading" class="newsletter__heading">One email a month. No jargon.</h2>
