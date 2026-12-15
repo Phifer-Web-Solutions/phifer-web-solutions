@@ -5,6 +5,7 @@ import { useSiteStore } from '@/stores/useSiteStore';
 import { useSanity } from '@/composables/useSanity';
 import { getSocialIcon } from '@/composables/useSocialIcons';
 import SmartLink from '@/components/ui/SmartLink.vue';
+import NewsletterSignup from './NewsletterSignup.vue';
 
 const site = useSiteStore();
 const year = new Date().getFullYear();
@@ -35,6 +36,8 @@ const platformLabels: Record<string, string> = {
 
 <template>
   <footer class="site-footer">
+    <NewsletterSignup />
+
     <!-- Section 1: CTA Band -->
     <div v-if="site.ctaFooterLabel || site.ctaLabel" class="cta-band">
       <div class="cta-band__inner">
