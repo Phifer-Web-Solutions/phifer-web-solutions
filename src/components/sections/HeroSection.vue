@@ -35,6 +35,9 @@ onUnmounted(() => { heroRef.value?.removeEventListener('mousemove', onHeroMouseM
       <h1 v-if="section?.title || site.name" class="text-5xl font-extrabold leading-tight mb-4">{{ section?.title || site.name }}</h1>
       <p v-if="section?.subtitle || site.tagline" class="text-xl opacity-80 mb-8">{{ section?.subtitle || site.tagline }}</p>
       <SmartLink v-if="section?.cta?.label && section?.cta?.url" :to="section.cta.url" class="focus-ring-light inline-block border-2 border-white text-white font-semibold px-8 py-3 rounded-lg hover:bg-white hover:text-[var(--color-primary)] transition-colors">{{ section.cta.label }}</SmartLink>
+      <p v-if="section?.secondaryCta?.label && section?.secondaryCta?.url" class="mt-5">
+        <SmartLink :to="section.secondaryCta.url" class="focus-ring-light text-white/90 underline underline-offset-4 decoration-white/50 hover:decoration-white hover:text-white transition-colors">{{ section.secondaryCta.label }}</SmartLink>
+      </p>
     </div>
   </section>
 </template>
