@@ -4,7 +4,9 @@ import { useRoute } from 'vue-router';
 
 const siteUrl = import.meta.env.VITE_SITE_URL || 'https://phiferwebsolutions.com';
 const siteName = 'Phifer Web Solutions';
-const defaultImage = `${siteUrl}/og-image.png`;
+// New file name when the image changes, so Facebook and others fetch it fresh.
+const defaultImage = `${siteUrl}/og-image-2026-12.png`;
+const defaultImageAlt = 'Phifer Web Solutions: Finally, a website your organization can rely on. Web design, building, and maintenance for nonprofits, churches, and local businesses.';
 
 const pageMeta: Record<string, { title: string; description: string }> = {
   '/': {
@@ -93,6 +95,10 @@ export function useSeo() {
       { property: 'og:description', content: computed(() => meta.value.description) },
       { property: 'og:url', content: canonicalUrl },
       { property: 'og:image', content: defaultImage },
+      { property: 'og:image:type', content: 'image/png' },
+      { property: 'og:image:width', content: '1200' },
+      { property: 'og:image:height', content: '630' },
+      { property: 'og:image:alt', content: defaultImageAlt },
       { property: 'og:locale', content: 'en_US' },
 
       // Twitter Card
@@ -100,6 +106,7 @@ export function useSeo() {
       { name: 'twitter:title', content: fullTitle },
       { name: 'twitter:description', content: computed(() => meta.value.description) },
       { name: 'twitter:image', content: defaultImage },
+      { name: 'twitter:image:alt', content: defaultImageAlt },
     ],
     script: [
       {
