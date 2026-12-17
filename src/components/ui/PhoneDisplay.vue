@@ -28,7 +28,7 @@ const telHref = computed(() => 'tel:' + (props.phone || '').replace(/\D/g, ''));
       :href="telHref"
       class="phone-display__link"
       :data-phone="formatted"
-      aria-label="Call us"
+      aria-label="Call Phifer Web Solutions"
     ></a>
     <span v-else class="phone-display__link" aria-hidden="true">&hellip;</span>
   </span>

@@ -15,11 +15,11 @@ const pageMeta: Record<string, { title: string; description: string }> = {
   },
   '/about': {
     title: 'About',
-    description: 'Eric Phifer builds websites for mission-driven organizations — then keeps them running. Based in Fruita, CO. Solo operation. No middlemen, no surprises.',
+    description: 'Eric Phifer builds websites for nonprofits, churches, and local businesses — then keeps them running. Based in Fruita, CO. One person, start to finish. No middlemen, no surprises.',
   },
   '/contact': {
     title: 'Contact',
-    description: 'Ready to talk about your website? Tell us about your organization. No sales pitch — just an honest conversation about what you need and whether we\'re a fit.',
+    description: 'Ready to talk about your website? Tell me about your organization. No sales pitch — just an honest conversation about what you need and whether we\'re a fit.',
   },
   '/privacy-policy': {
     title: 'Privacy Policy',
@@ -35,11 +35,11 @@ const pageMeta: Record<string, { title: string; description: string }> = {
   },
   '/portfolio': {
     title: 'Portfolio',
-    description: 'See real websites built for real organizations. Each project is scoped to the client\'s goals, not inflated to add cost. Work that speaks for itself.',
+    description: 'Real websites built and maintained for nonprofits, churches, and local businesses. Each project is scoped to the client\'s goals, not inflated to add cost.',
   },
   '/your-story': {
     title: 'Share Your Story',
-    description: 'Tell us about your experience with Phifer Web Solutions.',
+    description: 'Tell me about your experience working with Phifer Web Solutions.',
   },
 };
 
@@ -70,7 +70,7 @@ export function useSeo() {
 
   const meta = computed(() => pageMeta[route.path] || {
     title: siteName,
-    description: 'Purpose-driven web solutions for mission-focused organizations.',
+    description: 'Websites for nonprofits, churches, and local businesses — built, maintained, and never abandoned.',
   });
 
   const fullTitle = computed(() => {

@@ -37,7 +37,7 @@ onMounted(async () => {
 
     <div v-else-if="fetchError" class="py-24 text-center">
       <h1 class="text-3xl font-bold text-[var(--color-text)] mb-4">Something went wrong</h1>
-      <p class="text-[var(--color-text-secondary)] mb-6">We couldn't load this project. Please try again later.</p>
+      <p class="text-[var(--color-text-secondary)] mb-6">This project didn't load. Please try again later.</p>
       <RouterLink to="/portfolio" aria-label="Go back to portfolio" class="text-[var(--color-primary)] hover:underline font-medium focus-ring rounded">← Back to Portfolio</RouterLink>
     </div>
 

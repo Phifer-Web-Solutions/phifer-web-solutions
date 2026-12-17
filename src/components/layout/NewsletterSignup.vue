@@ -116,7 +116,7 @@ async function subscribe() {
         </label>
         <p v-if="error" id="newsletter-error" ref="errorEl" tabindex="-1" class="newsletter__error" role="alert">{{ error }}</p>
         <p class="newsletter__fine">
-          Unsubscribe anytime. See our <RouterLink to="/privacy-policy" class="newsletter__link">privacy policy</RouterLink>.
+          Unsubscribe anytime. See the <RouterLink to="/privacy-policy" class="newsletter__link">privacy policy</RouterLink>.
         </p>
       </form>
     </div>

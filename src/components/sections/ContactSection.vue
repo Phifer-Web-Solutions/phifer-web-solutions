@@ -128,7 +128,7 @@ async function sendContact() {
           </div>
           <div>
             <label for="contact-message" class="block text-[0.8125rem] font-medium text-[var(--color-text-secondary)] mb-1">Message <span class="text-red-400" aria-hidden="true">*</span></label>
-            <textarea id="contact-message" v-model="contactForm.message" rows="4" placeholder="How can we help?" required aria-required="true" :aria-describedby="contactError ? 'contact-error' : undefined" class="w-full px-3 py-2.5 rounded-lg border border-[var(--color-border)] text-sm text-[var(--color-text)] bg-[var(--color-bg)] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] hover:border-[var(--color-primary)] resize-none"></textarea>
+            <textarea id="contact-message" v-model="contactForm.message" rows="4" placeholder="How can I help?" required aria-required="true" :aria-describedby="contactError ? 'contact-error' : undefined" class="w-full px-3 py-2.5 rounded-lg border border-[var(--color-border)] text-sm text-[var(--color-text)] bg-[var(--color-bg)] placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)] hover:border-[var(--color-primary)] resize-none"></textarea>
           </div>
           <!-- Honeypot: hidden from people and screen readers; bots fill it in -->
           <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
@@ -143,7 +143,7 @@ async function sendContact() {
           <div class="text-center">
             <div class="w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3" style="background-color: color-mix(in srgb, var(--color-primary) 10%, transparent)"><span class="text-xl">✓</span></div>
             <p class="font-semibold text-[var(--color-text)] mb-1">Message sent!</p>
-            <p class="text-[var(--color-text-secondary)] text-sm">We'll be in touch shortly.</p>
+            <p class="text-[var(--color-text-secondary)] text-sm">I'll be in touch shortly.</p>
           </div>
         </div>
       </div>
