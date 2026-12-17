@@ -5,17 +5,17 @@ import { useRoute } from 'vue-router';
 const siteUrl = import.meta.env.VITE_SITE_URL || 'https://phiferwebsolutions.com';
 const siteName = 'Phifer Web Solutions';
 // New file name when the image changes, so Facebook and others fetch it fresh.
-const defaultImage = `${siteUrl}/og-image-2026-12.png`;
-const defaultImageAlt = 'Phifer Web Solutions: Finally, a website your organization can rely on. Web design, building, and maintenance for nonprofits, churches, and local businesses.';
+const defaultImage = `${siteUrl}/og-image-2026-12b.png`;
+const defaultImageAlt = 'Phifer Web Solutions: Finally, a website your organization can rely on. Web design, building, and maintenance for mission-driven nonprofits, churches, and local businesses.';
 
 const pageMeta: Record<string, { title: string; description: string }> = {
   '/': {
     title: 'Home',
-    description: 'Web design and maintenance for nonprofits, churches, and local businesses. Clear, honest pricing. No fluff — just a website that works and stays working.',
+    description: 'Web design and maintenance for mission-driven nonprofits, churches, and local businesses. Clear, honest pricing. No fluff — just a website that works and stays working.',
   },
   '/about': {
     title: 'About',
-    description: 'Eric Phifer builds websites for nonprofits, churches, and local businesses — then keeps them running. Based in Fruita, CO. One person, start to finish. No middlemen, no surprises.',
+    description: 'Eric Phifer builds websites for mission-driven nonprofits, churches, and local businesses — then keeps them running. Based in Fruita, CO. One person, start to finish. No middlemen, no surprises.',
   },
   '/contact': {
     title: 'Contact',
@@ -35,7 +35,7 @@ const pageMeta: Record<string, { title: string; description: string }> = {
   },
   '/portfolio': {
     title: 'Portfolio',
-    description: 'Real websites built and maintained for nonprofits, churches, and local businesses. Each project is scoped to the client\'s goals, not inflated to add cost.',
+    description: 'Real websites built and maintained for mission-driven nonprofits, churches, and local businesses. Each project is scoped to the client\'s goals, not inflated to add cost.',
   },
   '/your-story': {
     title: 'Share Your Story',
@@ -50,7 +50,7 @@ const schemaJsonLd = {
   'legalName': 'Eric Phifer LLC',
   'url': siteUrl,
   'email': 'hello@phiferwebsolutions.com',
-  'description': 'Web design and maintenance for nonprofits, churches, and local businesses.',
+  'description': 'Web design and maintenance for mission-driven nonprofits, churches, and local businesses.',
   'image': defaultImage,
   'address': {
     '@type': 'PostalAddress',
@@ -70,7 +70,7 @@ export function useSeo() {
 
   const meta = computed(() => pageMeta[route.path] || {
     title: siteName,
-    description: 'Websites for nonprofits, churches, and local businesses — built, maintained, and never abandoned.',
+    description: 'Websites for mission-driven nonprofits, churches, and local businesses — built, maintained, and never abandoned.',
   });
 
   const fullTitle = computed(() => {
