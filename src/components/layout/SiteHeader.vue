@@ -116,7 +116,7 @@ const currentLogo = computed(() => {
 }
 
 .site-header__logo-img {
-  height: 2rem;
+  height: 2.75rem;
   width: auto;
   object-fit: contain;
 }

@@ -52,6 +52,7 @@ const schemaJsonLd = {
   'email': 'hello@phiferwebsolutions.com',
   'description': 'Web design and maintenance for mission-driven nonprofits, churches, and local businesses.',
   'image': defaultImage,
+  'logo': `${siteUrl}/icon-512.png`,
   'address': {
     '@type': 'PostalAddress',
     'addressLocality': 'Fruita',
