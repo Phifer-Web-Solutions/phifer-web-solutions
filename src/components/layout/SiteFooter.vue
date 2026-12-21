@@ -52,8 +52,20 @@ const platformLabels: Record<string, string> = {
     <!-- Section 2: Bottom Bar -->
     <div class="bottom-bar">
       <div class="bottom-bar__inner">
+        <!-- Site links row -->
+        <nav v-if="site.footerNav.length" class="bottom-bar__links" aria-label="Footer">
+          <SmartLink
+            v-for="item in site.footerNav"
+            :key="item.to"
+            :to="item.to"
+            class="bottom-bar__link"
+          >
+            {{ item.label }}
+          </SmartLink>
+        </nav>
+
         <!-- Legal nav row -->
-        <nav v-if="site.legalNav.length" class="bottom-bar__legal">
+        <nav v-if="site.legalNav.length" class="bottom-bar__legal" aria-label="Legal">
           <RouterLink
             v-for="item in site.legalNav"
             :key="item.to"
@@ -70,6 +82,7 @@ const platformLabels: Record<string, string> = {
             {{ (site.copyrightText || `© {year} ${site.name}. All rights reserved.`).split('{year}').join(String(year)) }}
           </p>
           <div v-if="socialLinks.length" class="bottom-bar__social">
+            <span class="bottom-bar__social-label">Follow along</span>
             <a
               v-for="link in socialLinks"
               :key="link.platform"
@@ -158,6 +171,34 @@ const platformLabels: Record<string, string> = {
   margin: 0 auto;
 }
 
+/* Site links row */
+.bottom-bar__links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  padding: 0.75rem 0 1.25rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #1f2937;
+}
+
+.bottom-bar__link {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #f3f4f6;
+  transition: color 0.2s ease;
+  border-radius: 2px;
+}
+
+.bottom-bar__link:hover {
+  color: var(--color-accent);
+}
+
+.bottom-bar__link:focus-visible {
+  outline: 3px dashed rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
+}
+
 /* Legal nav row */
 .bottom-bar__legal {
   display: flex;
@@ -199,7 +240,13 @@ const platformLabels: Record<string, string> = {
 
 .bottom-bar__social {
   display: flex;
+  align-items: center;
   gap: 1.25rem;
+}
+
+.bottom-bar__social-label {
+  font-size: 0.875rem;
+  color: #d1d5db;
 }
 
 .bottom-bar__social-link {
