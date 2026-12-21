@@ -17,3 +17,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+// Per-project head tags, fetched from Sanity at build time (vite.config.ts)
+declare const __PROJECT_META__: Record<string, { title: string; description: string; image?: string; imageAlt?: string }>;

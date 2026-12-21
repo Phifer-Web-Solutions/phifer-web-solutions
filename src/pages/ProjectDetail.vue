@@ -3,7 +3,6 @@ import { ref, computed, onMounted } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { PortableText } from '@portabletext/vue';
 import { sanityImage } from '@/composables/useSanityImage';
-import { useHead } from '@unhead/vue';
 
 const route = useRoute();
 const project = ref(null);
@@ -19,7 +18,6 @@ const visitLabel = computed(() => {
   try { return new URL(visitUrl.value).hostname.replace(/^www\./, ''); } catch { return 'the site'; }
 });
 
-useHead({ title: computed(() => (project.value?.title ? `${project.value.title} | Phifer Web Solutions` : undefined)) });
 
 const projectId = import.meta.env.VITE_SANITY_PROJECT_ID;
 const dataset = import.meta.env.VITE_SANITY_DATASET || 'production';

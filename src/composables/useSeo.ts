@@ -69,17 +69,31 @@ const schemaJsonLd = {
 export function useSeo() {
   const route = useRoute();
 
-  const meta = computed(() => pageMeta[route.path] || {
+  // Trailing slashes can reach a prerendered page; match it either way
+  const path = computed(() => (route.path.length > 1 ? route.path.replace(/\/+$/, '') : route.path));
+  const project = computed(() => __PROJECT_META__[path.value]);
+
+  const meta = computed(() => pageMeta[path.value] || (project.value && {
+    title: `${project.value.title} | Portfolio`,
+    description: project.value.description,
+  }) || {
     title: siteName,
     description: 'Websites for mission-driven nonprofits, churches, and local businesses — built, maintained, and never abandoned.',
   });
+
+  const image = computed(() => project.value?.image || defaultImage);
+  const imageAlt = computed(() =>
+    project.value?.image
+      ? project.value.imageAlt || `${project.value.title}, a website by Phifer Web Solutions`
+      : defaultImageAlt
+  );
 
   const fullTitle = computed(() => {
     const t = meta.value.title;
     return t.includes(siteName) ? t : `${t} | ${siteName}`;
   });
 
-  const canonicalUrl = computed(() => `${siteUrl}${route.path === '/' ? '' : route.path}`);
+  const canonicalUrl = computed(() => `${siteUrl}${path.value === '/' ? '' : path.value}`);
 
   useHead({
     title: fullTitle,
@@ -95,19 +109,19 @@ export function useSeo() {
       { property: 'og:title', content: fullTitle },
       { property: 'og:description', content: computed(() => meta.value.description) },
       { property: 'og:url', content: canonicalUrl },
-      { property: 'og:image', content: defaultImage },
-      { property: 'og:image:type', content: 'image/png' },
+      { property: 'og:image', content: image },
+      { property: 'og:image:type', content: computed(() => (project.value?.image ? 'image/jpeg' : 'image/png')) },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
-      { property: 'og:image:alt', content: defaultImageAlt },
+      { property: 'og:image:alt', content: imageAlt },
       { property: 'og:locale', content: 'en_US' },
 
       // Twitter Card
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:title', content: fullTitle },
       { name: 'twitter:description', content: computed(() => meta.value.description) },
-      { name: 'twitter:image', content: defaultImage },
-      { name: 'twitter:image:alt', content: defaultImageAlt },
+      { name: 'twitter:image', content: image },
+      { name: 'twitter:image:alt', content: imageAlt },
     ],
     script: [
       {

@@ -3,7 +3,51 @@ import vue from '@vitejs/plugin-vue';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath, URL } from 'node:url';
 
-export default defineConfig({
+const sanityProjectId = process.env.VITE_SANITY_PROJECT_ID || 'hq416ys1';
+const sanityDataset = process.env.VITE_SANITY_DATASET || 'production';
+
+type ProjectMeta = { title: string; description: string; image?: string; imageAlt?: string };
+
+// Shorten a long project description to a search-friendly length, at a word boundary.
+function shorten(text: string, max = 155): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:—–-]+$/, '')}…`;
+}
+
+// Per-project titles, descriptions and share images, baked into each prerendered project page.
+// A project's Sanity edits reach these tags on the next deploy.
+async function fetchProjectMeta(): Promise<Record<string, ProjectMeta>> {
+  const fields = '"slug": slug.current, title, category, description, metaDescription, imageAlt, "image": image.asset->url, "imageWidth": image.asset->metadata.dimensions.width';
+  const query = `{"cases": *[_type == "caseStudy" && !(_id in path("drafts.**")) && defined(slug.current)]{${fields}}, "team": *[_type == "teamProject" && !(_id in path("drafts.**")) && defined(slug.current)]{${fields}}}`;
+  try {
+    const res = await fetch(`https://${sanityProjectId}.apicdn.sanity.io/v2024-01-01/data/query/${sanityDataset}?query=${encodeURIComponent(query)}`);
+    const { result } = await res.json();
+    const meta: Record<string, ProjectMeta> = {};
+    const add = (prefix: string, p: any) => {
+      if (!p.title) return;
+      meta[`${prefix}/${p.slug}`] = {
+        title: p.title,
+        description: shorten(p.metaDescription || p.description || `${p.title}: ${p.category || 'website'} project by Phifer Web Solutions.`),
+        // Small photos enlarge into blurry share cards; those projects keep the site's share image
+        image: p.image && p.imageWidth >= 600 ? `${p.image}?w=1200&h=630&fit=crop&fm=jpg&q=80` : undefined,
+        imageAlt: p.imageAlt || undefined,
+      };
+    };
+    (result?.cases || []).forEach((p: any) => add('/portfolio', p));
+    (result?.team || []).forEach((p: any) => add('/team-projects', p));
+    return meta;
+  } catch (e) {
+    console.warn('[SSG] Failed to fetch project meta, using site defaults:', e);
+    return {};
+  }
+}
+
+export default defineConfig(async () => ({
+  define: {
+    __PROJECT_META__: JSON.stringify(await fetchProjectMeta()),
+  },
   plugins: [vue(), tailwindcss()],
   resolve: {
     alias: {
@@ -27,8 +71,8 @@ export default defineConfig({
       ];
 
       // Fetch dynamic project slugs from Sanity at build time
-      const projectId = process.env.VITE_SANITY_PROJECT_ID || 'hq416ys1';
-      const dataset = process.env.VITE_SANITY_DATASET || 'production';
+      const projectId = sanityProjectId;
+      const dataset = sanityDataset;
       let dynamicRoutes: string[] = [];
 
       try {
@@ -64,4 +108,4 @@ export default defineConfig({
       return [...staticRoutes, ...dynamicRoutes, '/404'];
     },
   },
-});
+}));
