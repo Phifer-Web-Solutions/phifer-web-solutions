@@ -62,6 +62,7 @@ const schemaJsonLd = {
   },
   'sameAs': [
     'https://www.facebook.com/phiferwebsolutions',
+    'https://www.instagram.com/phiferwebsolutions',
     'https://www.linkedin.com/company/phifer-web-solutions',
   ],
 };
