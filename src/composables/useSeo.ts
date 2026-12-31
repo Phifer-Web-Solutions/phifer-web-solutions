@@ -88,7 +88,7 @@ export function useSeo() {
   const project = computed(() => __PROJECT_META__[path.value]);
 
   const meta = computed(() => pageMeta[path.value] || (project.value && {
-    title: `${project.value.title} | Portfolio`,
+    title: project.value.kind === 'page' ? project.value.title : `${project.value.title} | Portfolio`,
     description: project.value.description,
   }) || {
     title: siteName,

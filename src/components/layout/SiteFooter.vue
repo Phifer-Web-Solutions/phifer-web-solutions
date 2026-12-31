@@ -21,6 +21,11 @@ const { data: contact } = useSanity<{ email?: string; phone?: string; showPhone?
 const contactEmail = computed(() => contact.value?.email || site.contactEmail);
 const contactPhone = computed(() => (contact.value?.showPhone !== false && contact.value?.phone) || '');
 
+// Service pages flagged in Sanity ("Footer Services link text") — internal links that help them rank
+const { data: serviceLinks } = useSanity<{ label: string; to: string }[]>(
+  `*[_type == "page" && !(_id in path("drafts.**")) && defined(footerServiceLabel) && footerServiceLabel != ""] | order(footerServiceLabel asc){"label": footerServiceLabel, "to": slug.current}`
+);
+
 const socialLinks = computed(() => {
   const raw = socialDoc.value?.links || site.socialLinks;
   return raw.map((l) => ({ ...l, platform: l.platform.toLowerCase() }));
@@ -73,6 +78,11 @@ const platformLabels: Record<string, string> = {
         </nav>
 
         <!-- Legal nav row -->
+        <nav v-if="serviceLinks?.length" class="bottom-bar__services" aria-label="Services">
+          <span class="bottom-bar__services-label">Services</span>
+          <SmartLink v-for="item in serviceLinks" :key="item.to" :to="item.to" class="bottom-bar__contact-link">{{ item.label }}</SmartLink>
+        </nav>
+
         <!-- Contact row: name, place and phone on every page -->
         <address class="bottom-bar__contact">
           <span>{{ site.name }} · Fruita, CO · Serving Western Colorado</span>
@@ -224,6 +234,24 @@ const platformLabels: Record<string, string> = {
 }
 
 /* Legal nav row */
+.bottom-bar__services {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.bottom-bar__services-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
 .bottom-bar__contact {
   display: flex;
   justify-content: center;

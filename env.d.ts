@@ -19,4 +19,5 @@ interface ImportMeta {
 }
 
 // Per-project head tags, fetched from Sanity at build time (vite.config.ts)
-declare const __PROJECT_META__: Record<string, { title: string; description: string; image?: string; imageAlt?: string }>;
+// Build-time search/share meta for project pages and Sanity-created pages, keyed by path
+declare const __PROJECT_META__: Record<string, { title: string; description: string; image?: string; imageAlt?: string; kind?: 'project' | 'page' }>;

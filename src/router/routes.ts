@@ -8,6 +8,7 @@ const Portfolio = () => import('@/pages/Portfolio.vue');
 const ProjectDetail = () => import('@/pages/ProjectDetail.vue');
 const TeamProjectDetail = () => import('@/pages/TeamProjectDetail.vue');
 const YourStory = () => import('@/pages/YourStory.vue');
+const SanityPage = () => import('@/pages/SanityPage.vue');
 const NotFound = () => import('@/pages/NotFound.vue');
 
 const routes = [
@@ -21,6 +22,8 @@ const routes = [
   { path: '/portfolio/:slug', name: 'ProjectDetail', component: ProjectDetail },
   { path: '/team-projects/:slug', name: 'TeamProjectDetail', component: TeamProjectDetail },
   { path: '/your-story', name: 'YourStory', component: YourStory },
+  // Pages created in Sanity (service pages etc.); fixed routes above take priority
+  { path: '/:slug', name: 'SanityPage', component: SanityPage },
   { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound },
 ];
 
