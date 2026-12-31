@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { useSanity } from '@/composables/useSanity';
 import { PortableText } from '@portabletext/vue';
 
 const props = defineProps({
@@ -7,25 +7,10 @@ const props = defineProps({
   fallbackTitle: { type: String, default: '' },
 });
 
-const page = ref(null);
-const loading = ref(true);
-
-const projectId = import.meta.env.VITE_SANITY_PROJECT_ID;
-const dataset = import.meta.env.VITE_SANITY_DATASET || 'production';
-
-onMounted(async () => {
-  if (!projectId) { loading.value = false; return; }
-  try {
-    const query = encodeURIComponent(`*[_type == "legalPage" && slug.current == "${props.slug}"][0]{ title, lastUpdated, body }`);
-    const res = await fetch(`https://${projectId}.apicdn.sanity.io/v2024-01-01/data/query/${dataset}?query=${query}`);
-    const json = await res.json();
-    page.value = json.result || null;
-  } catch (e) {
-    console.error('Failed to fetch legal page:', e);
-  } finally {
-    loading.value = false;
-  }
-});
+const { data: page, loading } = useSanity(
+  `*[_type == "legalPage" && slug.current == $slug][0]{ title, lastUpdated, body }`,
+  { slug: props.slug },
+);
 </script>
 
 <template>
@@ -37,7 +22,7 @@ onMounted(async () => {
     <template v-else-if="page">
       <h1>{{ page.title }}</h1>
       <div class="legal-content">
-        <p v-if="page.lastUpdated" class="mb-6"><strong>Last updated:</strong> {{ new Date(page.lastUpdated).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) }}</p>
+        <p v-if="page.lastUpdated" class="mb-6"><strong>Last updated:</strong> {{ new Date(page.lastUpdated).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) }}</p>
         <PortableText v-if="page.body" :value="page.body" />
       </div>
     </template>

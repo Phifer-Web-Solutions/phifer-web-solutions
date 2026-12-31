@@ -21,9 +21,14 @@ export const createApp = ViteSSG(
       return savedPosition || { top: 0 };
     },
   },
-  ({ app, router, isClient }) => {
+  ({ app, router, isClient, initialState }) => {
     const pinia = createPinia();
     app.use(pinia);
+
+    // Prerendered Sanity content: the build saves store state into the page and
+    // the browser starts from it, so the HTML and the live app match.
+    if (import.meta.env.SSR) initialState.pinia = pinia.state.value;
+    else if (initialState.pinia) pinia.state.value = initialState.pinia;
 
     // vite-ssg automatically installs @unhead/vue — no manual createHead() needed
 

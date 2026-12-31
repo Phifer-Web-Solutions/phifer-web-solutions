@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 import SiteHeader from './SiteHeader.vue';
 import SiteFooter from './SiteFooter.vue';
 import { useSeo } from '@/composables/useSeo';
@@ -25,7 +25,7 @@ interface SiteSettings {
   copyrightText?: string;
 }
 
-const { data: settings, loading: settingsLoading } = useSanity<SiteSettings>(
+const { loading: settingsLoading } = useSanity<SiteSettings>(
   `*[_type == "siteSettings"][0]{
     siteName,
     "logo": logo{asset->{url}},
@@ -37,11 +37,13 @@ const { data: settings, loading: settingsLoading } = useSanity<SiteSettings>(
     ctaFooterLabel,
     ctaFooterUrl,
     copyrightText
-  }`
+  }`,
+  undefined,
+  applySettings,
 );
 
-watch(settings, (s) => {
-  if (!s) return;
+// Copy settings into the store (runs at build time and in the browser)
+function applySettings(s: SiteSettings) {
   if (s.siteName) site.name = s.siteName;
   if (s.logo?.asset?.url) site.logo = s.logo.asset.url;
   if (s.darkLogo?.asset?.url) site.darkLogo = s.darkLogo.asset.url;
@@ -52,25 +54,26 @@ watch(settings, (s) => {
   if (s.ctaFooterLabel) site.ctaFooterLabel = s.ctaFooterLabel;
   if (s.ctaFooterUrl) site.ctaFooterUrl = s.ctaFooterUrl;
   if (s.copyrightText) site.copyrightText = s.copyrightText;
-});
+}
 
 // ── Navigation ──
 interface NavItem { label: string; url: string; isExternal?: boolean }
 interface NavDoc { navType: string; items: NavItem[] }
 
-const { data: navDocs, loading: navLoading } = useSanity<NavDoc[]>(
-  `*[_type == "navigation"]{navType, items[]{label, url, isExternal}}`
+const { loading: navLoading } = useSanity<NavDoc[]>(
+  `*[_type == "navigation"]{navType, items[]{label, url, isExternal}}`,
+  undefined,
+  applyNav,
 );
 
-watch(navDocs, (docs) => {
-  if (!docs) return;
+function applyNav(docs: NavDoc[]) {
   for (const doc of docs) {
     const items = (doc.items || []).map((i) => ({ label: i.label, to: i.url }));
     if (doc.navType === 'main' && items.length) site.primaryNav = items;
     if (doc.navType === 'footer' && items.length) site.footerNav = items;
     if (doc.navType === 'legal' && items.length) site.legalNav = items;
   }
-});
+}
 
 const isSSR = typeof window === 'undefined';
 const ready = computed(() => isSSR || (!settingsLoading.value && !navLoading.value));

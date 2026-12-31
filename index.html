@@ -8,6 +8,10 @@
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Phifer Web Solutions</title>
+    <!-- Apply the visitor's saved light/dark choice before the page paints -->
+    <script>try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+    <!-- Without JavaScript, show scroll-animated content instead of leaving it hidden -->
+    <noscript><style>.reveal,.reveal-left,.reveal-right,.reveal-scale,.reveal-stagger>*{opacity:1!important;transform:none!important}</style></noscript>
 
   </head>
   <body>

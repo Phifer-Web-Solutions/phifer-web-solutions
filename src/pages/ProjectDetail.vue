@@ -1,13 +1,17 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { computed } from 'vue';
 import { useRoute, RouterLink } from 'vue-router';
 import { PortableText } from '@portabletext/vue';
 import { sanityImage } from '@/composables/useSanityImage';
 
+import { useSanity } from '@/composables/useSanity';
+
 const route = useRoute();
-const project = ref(null);
-const loading = ref(true);
-const fetchError = ref(false);
+const { data: project, loading, error } = useSanity(
+  `*[_type == "caseStudy" && !(_id in path("drafts.**")) && slug.current == $slug][0]{ title, "slug": slug.current, category, description, image, imageAlt, logo, body, websiteUrl, "past": clientStatus == "past" }`,
+  { slug: String(route.params.slug) },
+);
+const fetchError = computed(() => !!error.value);
 
 // Current clients only, and only real web addresses
 const visitUrl = computed(() => {
@@ -18,25 +22,6 @@ const visitLabel = computed(() => {
   try { return new URL(visitUrl.value).hostname.replace(/^www\./, ''); } catch { return 'the site'; }
 });
 
-
-const projectId = import.meta.env.VITE_SANITY_PROJECT_ID;
-const dataset = import.meta.env.VITE_SANITY_DATASET || 'production';
-
-onMounted(async () => {
-  if (!projectId) { loading.value = false; return; }
-  try {
-    const slug = route.params.slug;
-    const query = encodeURIComponent(`*[_type == "caseStudy" && !(_id in path("drafts.**")) && slug.current == "${slug}"][0]{ title, "slug": slug.current, category, description, image, imageAlt, logo, body, websiteUrl, "past": clientStatus == "past" }`);
-    const res = await fetch(`https://${projectId}.apicdn.sanity.io/v2024-01-01/data/query/${dataset}?query=${query}`);
-    const json = await res.json();
-    project.value = json.result || null;
-  } catch (e) {
-    console.error('Failed to fetch project:', e);
-    fetchError.value = true;
-  } finally {
-    loading.value = false;
-  }
-});
 </script>
 
 <template>
