@@ -34,6 +34,7 @@ export const createApp = ViteSSG(
       router.afterEach((to, from) => {
         if (firstNav) { firstNav = false; return; }
         if (to.path === from.path) return;
+        if (to.query.ref) return; // private links (e.g. Your Story ?ref=) never go to Metricool
         (window as any).beTracker?.t({ hash: 'b2a422fa97b8da6930b2d6939e62d8f2' });
       });
 
