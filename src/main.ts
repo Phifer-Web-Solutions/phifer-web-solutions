@@ -2,6 +2,15 @@ import { ViteSSG } from 'vite-ssg';
 import { createPinia } from 'pinia';
 import App from './App.vue';
 import routes from './router/routes';
+// Fonts served from this site (no Google Fonts request). Each file covers all
+// character sets; the browser downloads only the ones a page uses.
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@fontsource/plus-jakarta-sans/600.css';
+import '@fontsource/plus-jakarta-sans/700.css';
+import '@fontsource/plus-jakarta-sans/800.css';
 import './assets/styles/main.css';
 
 export const createApp = ViteSSG(

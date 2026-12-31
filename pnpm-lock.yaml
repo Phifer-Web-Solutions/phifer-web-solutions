@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/inter':
+        specifier: ^6.0.2
+        version: 6.0.2
+      '@fontsource/plus-jakarta-sans':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@portabletext/vue':
         specifier: ^1.0.14
         version: 1.0.14(vue@3.5.30(typescript@6.0.2))
@@ -300,6 +306,12 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource/inter@6.0.2':
+    resolution: {integrity: sha512-lQb2D94cYgDZBCXDv8N9LUyogl7BaUOoCsn1moNssfGnNXQ0tb237OOjIor8CbF4j6i0QGPwn1pLi501eKofog==}
+
+  '@fontsource/plus-jakarta-sans@6.0.2':
+    resolution: {integrity: sha512-jO57LNShMbPUIOdm1ztLCAm2Go98Pit6J6AvyBHEmdWvsiU1Um0t+HBdk7r3UbUPt7qcstbhlfGZKh52fvyHfw==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -949,6 +961,7 @@ packages:
 
   lucide-vue-next@0.474.0:
     resolution: {integrity: sha512-bQaSBjfJ33xiPQCxCf4JD3rcUgZFgWZzxSY8SScNa4Mcq2vWGlbvQx6icTL1UXRqsxzfoT13RXawePSmgg4iWw==}
+    deprecated: Package deprecated. Please use @lucide/vue instead.
     peerDependencies:
       vue: '>=3.0.1'
 
@@ -1378,6 +1391,10 @@ snapshots:
   '@exodus/bytes@1.15.0(@noble/hashes@2.0.1)':
     optionalDependencies:
       '@noble/hashes': 2.0.1
+
+  '@fontsource/inter@6.0.2': {}
+
+  '@fontsource/plus-jakarta-sans@6.0.2': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:

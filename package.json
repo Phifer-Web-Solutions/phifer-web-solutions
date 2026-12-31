@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/inter": "^6.0.2",
+    "@fontsource/plus-jakarta-sans": "^6.0.2",
     "@portabletext/vue": "^1.0.14",
     "@sanity/image-url": "^2.1.1",
     "@unhead/ssr": "^2.1.12",
