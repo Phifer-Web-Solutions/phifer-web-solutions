@@ -10,16 +10,16 @@ const defaultImageAlt = 'Phifer Web Solutions: Finally, a website your organizat
 
 const pageMeta: Record<string, { title: string; description: string }> = {
   '/': {
-    title: 'Home',
-    description: 'Web design and maintenance for mission-driven nonprofits, churches, and local businesses. Clear, honest pricing. No fluff — just a website that works and stays working.',
+    title: 'Websites for Nonprofits & Churches | Grand Junction, CO',
+    description: 'Web design and maintenance for mission-driven nonprofits, churches, and local businesses in Grand Junction and Western Colorado. Clear pricing, no fluff.',
   },
   '/about': {
-    title: 'About',
-    description: 'Eric Phifer builds websites for mission-driven nonprofits, churches, and local businesses — then keeps them running. Based in Fruita, CO. One person, start to finish. No middlemen, no surprises.',
+    title: 'About Eric Phifer | Web Designer in Fruita, CO',
+    description: 'Eric Phifer builds and maintains websites for mission-driven nonprofits, churches, and local businesses. Based in Fruita, CO. One person, start to finish.',
   },
   '/contact': {
-    title: 'Contact',
-    description: 'Ready to talk about your website? Tell me about your organization. No sales pitch — just an honest conversation about what you need and whether we\'re a fit.',
+    title: 'Contact | Web Design in Grand Junction & Fruita, CO',
+    description: 'Tell me about your organization. No sales pitch, just an honest talk about your website and whether we\'re a fit. Fruita, CO, serving Western Colorado.',
   },
   '/privacy-policy': {
     title: 'Privacy Policy',
@@ -50,7 +50,7 @@ const schemaJsonLd = {
   'legalName': 'Eric Phifer LLC',
   'url': siteUrl,
   'email': 'hello@phiferwebsolutions.com',
-  'description': 'Web design and maintenance for mission-driven nonprofits, churches, and local businesses.',
+  'description': 'Web design and maintenance for mission-driven nonprofits, churches, and local businesses in Grand Junction and Western Colorado.',
   'image': defaultImage,
   'logo': `${siteUrl}/icon-512.png`,
   'address': {
@@ -60,6 +60,19 @@ const schemaJsonLd = {
     'postalCode': '81521',
     'addressCountry': 'US',
   },
+  'areaServed': [
+    { '@type': 'City', 'name': 'Grand Junction, CO' },
+    { '@type': 'City', 'name': 'Fruita, CO' },
+    { '@type': 'AdministrativeArea', 'name': 'Western Colorado' },
+  ],
+  'openingHoursSpecification': [
+    {
+      '@type': 'OpeningHoursSpecification',
+      'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      'opens': '09:00',
+      'closes': '17:00',
+    },
+  ],
   'sameAs': [
     'https://www.facebook.com/phiferwebsolutions',
     'https://www.instagram.com/phiferwebsolutions',

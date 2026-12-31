@@ -111,6 +111,10 @@ async function sendContact() {
             <p class="text-[0.8125rem] font-semibold text-[var(--color-text-secondary)] uppercase tracking-widest mb-1">Phone</p>
             <PhoneDisplay :phone="section?.phone || site.contactPhone" :show-icon="false" />
           </div>
+          <div v-if="section?.hours">
+            <p class="text-[0.8125rem] font-semibold text-[var(--color-text-secondary)] uppercase tracking-widest mb-1">Hours</p>
+            <p class="text-sm text-[var(--color-text)] whitespace-pre-line">{{ section.hours }}</p>
+          </div>
           <div v-if="section?.responseTime" class="flex items-start gap-2.5 rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] p-4">
             <span class="text-lg leading-none mt-0.5">⏱</span>
             <p class="text-sm text-[var(--color-text-secondary)]">{{ section.responseTime }}</p>

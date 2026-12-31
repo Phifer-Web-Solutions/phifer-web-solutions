@@ -127,12 +127,6 @@ const ready = computed(() => isSSR || (!settingsLoading.value && !navLoading.val
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  animation: layoutFadeIn 0.2s ease;
-}
-
-@keyframes layoutFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 
 .skip-link {

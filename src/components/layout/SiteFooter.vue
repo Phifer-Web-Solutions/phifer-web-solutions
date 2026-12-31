@@ -5,6 +5,7 @@ import { useSiteStore } from '@/stores/useSiteStore';
 import { useSanity } from '@/composables/useSanity';
 import { getSocialIcon } from '@/composables/useSocialIcons';
 import SmartLink from '@/components/ui/SmartLink.vue';
+import PhoneDisplay from '@/components/ui/PhoneDisplay.vue';
 import NewsletterSignup from './NewsletterSignup.vue';
 
 const site = useSiteStore();
@@ -13,6 +14,13 @@ const year = new Date().getFullYear();
 const { data: socialDoc } = useSanity<{ links: { platform: string; url: string }[] }>(
   `*[_type == "socialLinks"][0]{"links": coalesce(links, items)}`
 );
+// Contact details come from the Contact page's contact section in Sanity (one place to edit)
+const { data: contact } = useSanity<{ email?: string; phone?: string; showPhone?: boolean; hours?: string }>(
+  `*[_type == "page" && slug.current == "/contact"][0].sections[_type == "contactSection"][0]{email, phone, showPhone, hours}`
+);
+const contactEmail = computed(() => contact.value?.email || site.contactEmail);
+const contactPhone = computed(() => (contact.value?.showPhone !== false && contact.value?.phone) || '');
+
 const socialLinks = computed(() => {
   const raw = socialDoc.value?.links || site.socialLinks;
   return raw.map((l) => ({ ...l, platform: l.platform.toLowerCase() }));
@@ -65,6 +73,14 @@ const platformLabels: Record<string, string> = {
         </nav>
 
         <!-- Legal nav row -->
+        <!-- Contact row: name, place and phone on every page -->
+        <address class="bottom-bar__contact">
+          <span>{{ site.name }} · Fruita, CO · Serving Western Colorado</span>
+          <a v-if="contactEmail" :href="'mailto:' + contactEmail" class="bottom-bar__contact-link">{{ contactEmail }}</a>
+          <PhoneDisplay v-if="contactPhone" :phone="contactPhone" :show-icon="false" class="bottom-bar__phone" />
+          <span v-if="contact?.hours">{{ contact.hours }}</span>
+        </address>
+
         <nav v-if="site.legalNav.length" class="bottom-bar__legal" aria-label="Legal">
           <RouterLink
             v-for="item in site.legalNav"
@@ -208,6 +224,41 @@ const platformLabels: Record<string, string> = {
 }
 
 /* Legal nav row */
+.bottom-bar__contact {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.5rem;
+  margin-bottom: 1rem;
+  font-style: normal;
+  font-size: 0.875rem;
+  color: #d1d5db;
+  text-align: center;
+}
+
+.bottom-bar__contact-link {
+  color: #f3f4f6;
+  border-radius: 2px;
+  transition: color 0.2s ease;
+}
+
+.bottom-bar__contact-link:hover {
+  color: var(--color-accent);
+}
+
+.bottom-bar__contact-link:focus-visible {
+  outline: 3px dashed rgba(255, 255, 255, 0.8);
+  outline-offset: 2px;
+}
+
+.bottom-bar__phone :deep(.phone-display__link) {
+  color: #f3f4f6;
+}
+
+.bottom-bar__phone :deep(a.phone-display__link:focus-visible) {
+  outline-color: rgba(255, 255, 255, 0.8);
+}
+
 .bottom-bar__legal {
   display: flex;
   justify-content: center;
