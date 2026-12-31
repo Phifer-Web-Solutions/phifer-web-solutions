@@ -18,11 +18,42 @@ const form = ref({
   whatChanged: '',
   recommendation: '',
   standoutMoment: '',
+  opportunityFeedback: '',
   submitterName: '',
   submitterTitle: '',
   organizationName: '',
   permissionGranted: false,
 });
+
+// Thank-you screen: optional "share this on Google" step. Shown to everyone who
+// submits, whatever they answered (Google forbids steering only happy clients).
+const gbpReviewUrl = ref('');
+const reviewText = ref('');
+const copied = ref(false);
+const googleOpened = ref(false);
+
+function buildReviewText() {
+  return [form.value.whatChanged, form.value.recommendation]
+    .map((t) => (t || '').trim())
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+async function copyAndOpenGoogle() {
+  try {
+    await navigator.clipboard.writeText(reviewText.value);
+    copied.value = true;
+  } catch {
+    copied.value = false;
+  }
+  window.open(gbpReviewUrl.value, '_blank', 'noopener');
+  googleOpened.value = true;
+  fetch('https://isyourwebsitegood.com/.netlify/functions/testimonial-google-click', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ requestToken: token.value }),
+  }).catch(() => {});
+}
 
 onMounted(() => {
   token.value = String(route.query.ref || '');
@@ -64,7 +95,11 @@ async function submitForm() {
       throw new Error(data.error || 'Something went wrong.');
     }
 
+    const data = await res.json().catch(() => ({}));
+    gbpReviewUrl.value = data.gbpReviewUrl || '';
+    reviewText.value = buildReviewText();
     submitted.value = true;
+    window.scrollTo({ top: 0 });
   } catch (err) {
     formError.value = err instanceof Error ? err.message : 'Something went wrong. Please reply to the original email and let Eric know.';
   } finally {
@@ -92,6 +127,19 @@ async function submitForm() {
         <h1 class="your-story__heading">Thank you</h1>
         <p class="your-story__text">This genuinely helps. I'll follow up if I have any questions before using your words anywhere.</p>
         <p class="your-story__text your-story__text--muted">— Eric</p>
+      </div>
+
+      <div v-if="gbpReviewUrl" class="your-story__google">
+        <h2 class="your-story__google-heading">Would you share this on Google too?</h2>
+        <p class="your-story__text">A Google review is how other organizations find me. I've put your answers together below. Edit them if you like, then copy them and paste them into Google.</p>
+        <label for="review-text" class="your-story__label">Your review</label>
+        <textarea id="review-text" v-model="reviewText" rows="6" class="your-story__textarea"></textarea>
+        <button type="button" class="your-story__submit your-story__google-button" :disabled="!reviewText.trim()" @click="copyAndOpenGoogle">
+          Copy and open Google
+        </button>
+        <p v-if="googleOpened && copied" class="your-story__helper your-story__google-note" role="status">Copied. In the Google tab, choose your stars, then paste your review into the box.</p>
+        <p v-else-if="googleOpened" class="your-story__helper your-story__google-note" role="status">Google opened in a new tab. Copy the text above and paste it into the review box there.</p>
+        <p v-else class="your-story__helper your-story__google-note">Completely optional. Opens in a new tab.</p>
       </div>
     </section>
 
@@ -150,6 +198,15 @@ async function submitForm() {
           <textarea id="standout" v-model="form.standoutMoment" rows="3" class="your-story__textarea"></textarea>
         </div>
 
+        <!-- Q5 (private) -->
+        <div class="your-story__field your-story__field--private">
+          <label for="opportunity" class="your-story__label">
+            Looking ahead, what's one thing you wish your website did for you that it doesn't yet?
+          </label>
+          <p class="your-story__helper">Maybe something people keep asking that the site can't answer, a task you still do by hand, or a part of your online presence that still feels behind. This one stays between us. It's never published.</p>
+          <textarea id="opportunity" v-model="form.opportunityFeedback" rows="3" class="your-story__textarea"></textarea>
+        </div>
+
         <!-- Contact info -->
         <div class="your-story__row">
           <div class="your-story__field">
@@ -171,7 +228,7 @@ async function submitForm() {
         <div class="your-story__field your-story__checkbox-field">
           <label class="your-story__checkbox-label">
             <input type="checkbox" v-model="form.permissionGranted" class="your-story__checkbox" />
-            <span>Phifer Web Solutions may use my responses as a testimonial on the website and social media. My name, title, and organization will be attributed.</span>
+            <span>Phifer Web Solutions may use my answers to the first four questions as a testimonial on the website and social media. My name, title, and organization will be attributed.</span>
           </label>
         </div>
 
@@ -306,6 +363,32 @@ async function submitForm() {
 }
 
 .your-story__checkbox-field { margin-top: 0.5rem; }
+
+.your-story__field--private {
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+.your-story__google {
+  margin-top: 1rem;
+  padding: 1.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.your-story__google-heading {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0;
+  font-family: var(--font-heading);
+}
+.your-story__google-button { margin-top: 0.5rem; }
+.your-story__google-note { margin-top: 0.25rem; text-align: center; }
 
 .your-story__checkbox-label {
   display: flex;
