@@ -66,10 +66,14 @@ export function fromThisSite(req: Request): boolean {
 
 const LINK = /\bhttps?:\/\/|\bwww\.[a-z0-9-]+\.[a-z]{2,}/gi;
 const MARKUP = /<a\s+href|\[url[=\]]|\[link[=\]]/i;
+// Scam templates point at their one link with arrows: "-> https://… <<<".
+// A real message with a link doesn't decorate it like that.
+const ARROWED_LINK = /(->|=>|>>)\s*(https?:\/\/|www\.)|(https?:\/\/|www\.)\S+\s*<<|🔗|👉\s*(https?:\/\/|www\.)/i;
 
 export function spamReason(values: string[]): string | null {
   const text = values.join('\n');
   if (MARKUP.test(text)) return 'contains link markup';
+  if (ARROWED_LINK.test(text)) return 'link in a scam-style template';
   const links = text.match(LINK)?.length ?? 0;
   if (links > 2) return `contains ${links} links`;
   return null;
