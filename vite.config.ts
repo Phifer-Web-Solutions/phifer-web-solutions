@@ -26,6 +26,7 @@ function shorten(text: string, max = 155): string {
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,;:—–-]+$/, '')}…`;
 }
 
+// Build-time reads use Sanity's live API (not the CDN) so a rebuild right after a publish sees it.
 // Per-project titles, descriptions and share images, baked into each prerendered project page.
 // A project's Sanity edits reach these tags on the next deploy.
 async function fetchProjectMeta(): Promise<Record<string, ProjectMeta>> {
@@ -33,7 +34,7 @@ async function fetchProjectMeta(): Promise<Record<string, ProjectMeta>> {
   const fields = '"slug": slug.current, title, category, description, metaDescription, imageAlt, "image": image.asset->url, "imageWidth": image.asset->metadata.dimensions.width';
   const query = `{"cases": *[_type == "caseStudy" && !(_id in path("drafts.**")) && defined(slug.current)]{${fields}}, "team": *[_type == "teamProject" && !(_id in path("drafts.**")) && defined(slug.current)]{${fields}}, "pages": *[_type == "page" && !(_id in path("drafts.**")) && defined(slug.current) && !(slug.current in ${JSON.stringify(fixedPageSlugs)})]{"slug": slug.current, title, seoTitle, seoDescription}}`;
   try {
-    const res = await fetch(`https://${sanityProjectId}.apicdn.sanity.io/v2024-01-01/data/query/${sanityDataset}?query=${encodeURIComponent(query)}`);
+    const res = await fetch(`https://${sanityProjectId}.api.sanity.io/v2024-01-01/data/query/${sanityDataset}?query=${encodeURIComponent(query)}`);
     const { result } = await res.json();
     const meta: Record<string, ProjectMeta> = {};
     const add = (prefix: string, p: any) => {
@@ -98,7 +99,7 @@ export default defineConfig(async () => ({
       let dynamicRoutes: string[] = [];
 
       try {
-        const base = `https://${projectId}.apicdn.sanity.io/v2024-01-01/data/query/${dataset}`;
+        const base = `https://${projectId}.api.sanity.io/v2024-01-01/data/query/${dataset}`;
 
         const casesQuery = encodeURIComponent(
           '*[_type == "caseStudy" && !(_id in path("drafts.**"))]{"slug": slug.current}'

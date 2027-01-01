@@ -7,6 +7,16 @@ const apiVersion = import.meta.env.VITE_SANITY_API_VERSION || '2024-01-01'
 
 function buildUrl(query: string, params?: Record<string, unknown>): string {
   const base = `https://${projectId}.apicdn.sanity.io/v${apiVersion}/data/query/${dataset}`
+  return withParams(base, query, params)
+}
+
+// Builds read Sanity's live API, not the CDN: a publish triggers a rebuild within
+// seconds, and the CDN can still be serving the previous version at that moment.
+function liveUrl(cdnUrl: string): string {
+  return cdnUrl.replace('.apicdn.sanity.io', '.api.sanity.io')
+}
+
+function withParams(base: string, query: string, params?: Record<string, unknown>): string {
   const url = new URL(base)
   url.searchParams.set('query', query)
   if (params) {
@@ -28,7 +38,7 @@ async function fetchResult<T>(url: string): Promise<T | null> {
 // settings and navigation are on every page), and every page gets the same data.
 const buildMemo = new Map<string, Promise<unknown>>()
 function fetchAtBuild<T>(url: string): Promise<T | null> {
-  if (!buildMemo.has(url)) buildMemo.set(url, fetchResult<T>(url))
+  if (!buildMemo.has(url)) buildMemo.set(url, fetchResult<T>(liveUrl(url)))
   return buildMemo.get(url) as Promise<T | null>
 }
 
